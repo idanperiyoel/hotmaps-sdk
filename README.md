@@ -1,0 +1,148 @@
+# HotMaps
+
+**Session replay, heatmaps and frustration/fault analytics for the web and native apps — plus an evidence layer you can trust.**
+
+One line of code and you see every screen, tap, click, scroll, crash and freeze — as a replay you can play back, live or after the fact. Built for developers and companies at every level: secure, tidy, fast, and easy to install.
+
+- 🌐 **Web** — one async `<script>` tag.
+- 📱 **Native apps** — Android & Flutter SDKs today; iOS next.
+- 🤖 **AI-native** — read and analyse everything over a **REST API** and a public **MCP** server, so your own tools and agents reason about what's happening.
+- 🧾 **Evidence layer** — per-field masking, tamper-evident integrity seals, signed close events, shareable single-session view links, and legal-hold retention.
+- 🆓 **Free to start** — recording keeps running for you; you only pay to view beyond the free allowance.
+
+> This is the public reference. Point your team, your docs and your integrations here.
+
+---
+
+## Quick start
+
+### Web
+```html
+<script async src="https://cdn.hotmaps.doogree.co.il/d.js" data-site="YOUR_SITE_ID"></script>
+```
+Mask everything on a sensitive site (nothing unmasked ever leaves the page):
+```html
+<script async src="https://cdn.hotmaps.doogree.co.il/d.js" data-site="YOUR_SITE_ID" data-mask="all"></script>
+```
+
+### Android
+`settings.gradle.kts` (our Maven repo):
+```kotlin
+dependencyResolutionManagement {
+  repositories { maven { url = uri("https://hotmaps.doogree.co.il/maven") } }
+}
+```
+`app/build.gradle.kts`:
+```kotlin
+implementation("co.il.doogree:hotmaps:1.3.0")
+```
+In your `Application`:
+```kotlin
+HotMaps.start(this, "YOUR_SITE_ID")          // records while a user is signed in
+HotMaps.setConsent(true)                      // consent-first: you control the switch
+HotMaps.identify("user-123", mapOf("role" to "driver"))
+```
+
+### Flutter
+```yaml
+dependencies:
+  hotmaps: ^0.1.0
+```
+```dart
+await HotMaps.start(siteId: 'YOUR_SITE_ID');
+```
+
+### iOS
+Swift SDK is on the way (same backend, same keys). Watch this repo.
+
+---
+
+## Free tier
+
+- **Up to 5 projects**, **1 GB of recordings per month**, **no credit card**.
+- **We never stop recording for you.** Everything you capture is stored.
+- The gate is on **viewing**: beyond the free allowance, recordings are locked from playback until you upgrade or free space. Your data is never thrown away because you're on the free plan.
+
+---
+
+## REST API
+
+Base URL: `https://api.hotmaps.doogree.co.il`
+Auth: a tenant API key, `Authorization: Bearer hm_live_…` (create one in the dashboard → API keys). A **read** key covers all analytics; a **write** key is needed for mutations.
+
+| Area | Endpoint |
+|---|---|
+| Your sites/apps | `GET /sites` |
+| Traffic | `GET /sites/:id/traffic` |
+| Frustration & faults | `GET /sites/:id/findings` |
+| Per-page health | `GET /sites/:id/page-health` |
+| WHY-engine conclusions | `GET /sites/:id/conclusions` |
+| Top pages/screens | `GET /sites/:id/pages` |
+| One visitor's journey | `GET /sites/:id/visitors/:visitorId/journey` |
+| Funnels | `GET /sites/:id/funnels` |
+| Heatmap for a page | `GET /sites/:id/heatmap/:pageHash` |
+| Session replay (events) | `GET /sites/:id/sessions/:sid/replay` |
+| Ask the WHY-engine | `POST /sites/:id/questions` |
+
+Everything recorded — sessions, events, crashes, heatmaps and replays — is reachable this way, so your tools and agents can analyse it directly.
+
+---
+
+## MCP (for AI agents)
+
+Point any MCP client at the public HotMaps server and your AI agent reads its own app/site:
+
+```
+Transport: Streamable HTTP (stateless JSON-RPC 2.0)
+URL:       https://api.hotmaps.doogree.co.il/mcp
+Auth:      Authorization: Bearer hm_live_…   (a READ key covers everything but ask_why)
+Discovery: GET https://api.hotmaps.doogree.co.il/.well-known/mcp
+```
+
+Tools: `my_sites`, `analyze_app` (start here), `app_overview`, `frustration_signals`, `page_health`, `conclusions`, `top_pages`, `visitor_journey`, `funnels`, `heatmap`, `ask_why`.
+
+A local **stdio** server is also published (`npx @hotmaps/mcp`) for editors/CLIs that prefer stdio — set `HOTMAPS_API_KEY`.
+
+Example (raw JSON-RPC):
+```bash
+curl -s https://api.hotmaps.doogree.co.il/mcp \
+  -H 'content-type: application/json' \
+  -H 'authorization: Bearer hm_live_…' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"analyze_app","arguments":{"domain":"acme.example.com"}}}'
+```
+
+### WebMCP (experimental)
+For AI agents running **inside the browser**, HotMaps can register its tools with the page's model-context bridge (`navigator.modelContext`) so an in-page agent can call `analyze_app`, `frustration_signals`, etc. against the signed-in owner's data. Experimental and feature-detected — see `webmcp` in this repo.
+
+---
+
+## Evidence layer
+
+HotMaps can act as a tamper-evident record — prove what really happened, debug it, and keep it as long as you must.
+
+- **Masking** — `data-mask="all"` (web) or a per-site flag masks every input value and text node; passwords are always hard-masked.
+- **Integrity seal** — `POST /sites/:id/sessions/:sid/seal` returns a `sha256` over the replay; `GET …/seal?verify=1` re-checks it against the stored footage. Stable across recompression.
+- **Signed close webhook** — register a URL and HotMaps POSTs a `session.closed` event (HMAC-signed, carrying the integrity hash) the moment a session finishes.
+- **Single-session view link** — `POST /sites/:id/sessions/:sid/view-token` returns a self-expiring player URL that exposes exactly one session and no API key — embeddable in your own UI.
+- **Legal hold / retain** — `POST /sites/:id/sessions/:sid/retain` pins a session so it is never touched by automated cleanup.
+
+---
+
+## Bug reporting, everywhere
+
+Wire a bug report to the exact recording that produced it — on the web and in every app environment — so a report is a one-click replay, not a guessing game. The same session id travels from your client to the dashboard and the API.
+
+---
+
+## Security & privacy
+
+Consent-first, masked by default options, per-site scope. HotMaps is a product analytics and evidence tool, **not** surveillance: you decide what is recorded, what is masked, and when recording is on.
+
+---
+
+## Links
+
+- Dashboard & sign-up: https://hotmaps.doogree.co.il
+- Install guide: https://hotmaps.doogree.co.il/sdk
+- API base: https://api.hotmaps.doogree.co.il
+- MCP: https://api.hotmaps.doogree.co.il/mcp

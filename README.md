@@ -16,6 +16,16 @@ One line of code and you see every screen, tap, click, scroll, crash and freeze 
 
 ## Quick start
 
+### Fastest: one command, no dashboard needed
+```bash
+npx github:idanperiyoel/hotmaps-sdk init
+```
+Creates a free account (or signs you in — email code + password, same 2FA as the
+dashboard), creates the project, installs HotMaps for the stack it detects
+(website, Next.js, WordPress, Shopify, Android, iOS, Flutter, Electron/Tauri) and
+tells you when sessions start arriving (`… status`). The dashboard is there
+whenever you want it.
+
 ### Web
 ```html
 <script async src="https://cdn.hotmaps.doogree.co.il/d.js" data-site="YOUR_SITE_ID"></script>

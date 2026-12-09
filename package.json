@@ -1,0 +1,22 @@
+{
+  "name": "hotmaps",
+  "version": "0.1.0",
+  "description": "HotMaps CLI — sign up, create a project and install session replay, heatmaps and fault analytics for web, Android, iOS and Flutter without opening the dashboard.",
+  "bin": {
+    "hotmaps": "cli/hotmaps.mjs"
+  },
+  "files": [
+    "cli/"
+  ],
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": ["session-replay", "heatmaps", "analytics", "observability", "qa", "mcp", "cli", "flutter", "android", "ios"],
+  "homepage": "https://github.com/idanperiyoel/hotmaps-sdk#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/idanperiyoel/hotmaps-sdk.git"
+  },
+  "license": "MIT"
+}

@@ -70,6 +70,14 @@ HotMaps.start(siteId: "YOUR_SITE_ID")
 ```
 Details: [ios/README.md](ios/README.md).
 
+### Claude Code plugin
+```bash
+claude plugin marketplace add idanperiyoel/hotmaps-sdk
+claude plugin install hotmaps@hotmaps
+```
+Then ask *"Add HotMaps to this project"* or *"What broke for users since the last deploy?"* —
+details in [integrations/claude-code.md](integrations/claude-code.md) (Cursor too).
+
 ### Platforms, plugins and AI agents
 WordPress / WooCommerce, Shopify, Wix, Google Tag Manager, Next.js, MCP and the
 REST API: see [integrations/](integrations/README.md).
@@ -81,6 +89,7 @@ REST API: see [integrations/](integrations/README.md).
 | `ios/` + `Package.swift` | iOS SDK (Swift) — installable with Swift Package Manager |
 | `flutter/` | Flutter SDK + example app |
 | `integrations/` | step-by-step guides for every platform, MCP and the API |
+| `claude-plugin/` + `.claude-plugin/` | Claude Code plugin: `hotmaps-connect` + `hotmaps-debug` skills and the MCP server |
 
 All client code is MIT-licensed: read it, audit it, adapt it. The HotMaps
 service itself (ingest, storage, dashboard) is hosted and not part of this repo.

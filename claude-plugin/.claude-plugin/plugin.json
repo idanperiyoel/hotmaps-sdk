@@ -1,0 +1,13 @@
+{
+  "name": "hotmaps",
+  "version": "0.1.0",
+  "description": "Connect any project to HotMaps and debug from real user recordings: install the right SDK, verify it records, and read faults, frustration signals and replays over MCP.",
+  "author": {
+    "name": "HotMaps",
+    "url": "https://hotmaps.doogree.co.il"
+  },
+  "homepage": "https://github.com/idanperiyoel/hotmaps-sdk",
+  "repository": "https://github.com/idanperiyoel/hotmaps-sdk",
+  "license": "MIT",
+  "keywords": ["session-replay", "heatmaps", "debugging", "observability", "mcp", "qa"]
+}

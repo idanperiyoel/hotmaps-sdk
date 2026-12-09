@@ -16,7 +16,7 @@ month, free forever) and copy its `YOUR_SITE_ID`.
 | iPhone / iPad app | Swift Package Manager — this repo's URL |
 | Flutter app | [../flutter](../flutter) |
 | Electron / Tauri | the website tag in your `index.html` with `data-site-domain` |
-| AI agent (Claude, Cursor, …) | [mcp.md](mcp.md) |
+| AI agent (Claude, Cursor, …) | [mcp.md](mcp.md) · Claude Code plugin: [claude-code.md](claude-code.md) |
 | Your own code, any language | [api.md](api.md) |
 
 ## The website tag

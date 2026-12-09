@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "hotmaps": {
+      "type": "http",
+      "url": "https://api.hotmaps.doogree.co.il/mcp",
+      "headers": {
+        "Authorization": "Bearer ${HOTMAPS_API_KEY}"
+      }
+    }
+  }
+}

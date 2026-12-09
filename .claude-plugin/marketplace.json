@@ -1,0 +1,20 @@
+{
+  "name": "hotmaps",
+  "owner": {
+    "name": "HotMaps",
+    "url": "https://hotmaps.doogree.co.il"
+  },
+  "metadata": {
+    "description": "Session replay, heatmaps and fault analytics for web and native apps — connect any project and let your AI agent see what real users hit."
+  },
+  "plugins": [
+    {
+      "name": "hotmaps",
+      "source": "./claude-plugin",
+      "description": "Connect any project to HotMaps (web, Android, iOS, Flutter, Electron) and debug from real user recordings over MCP.",
+      "version": "0.1.0",
+      "category": "observability",
+      "keywords": ["session-replay", "heatmaps", "debugging", "observability", "mcp", "qa"]
+    }
+  ]
+}

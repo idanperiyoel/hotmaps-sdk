@@ -11,6 +11,8 @@ One line of code and you see every screen, tap, click, scroll, crash and freeze 
 - 🆓 **Free to start** — recording keeps running for you; you only pay to view beyond the free allowance.
 
 > This is the public reference. Point your team, your docs and your integrations here.
+>
+> **New here? → [GETTING_STARTED.md](GETTING_STARTED.md)** — every path from zero to "sessions are arriving", step by step. · **עברית → [README.he.md](README.he.md)**
 
 ---
 

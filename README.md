@@ -5,7 +5,7 @@
 One line of code and you see every screen, tap, click, scroll, crash and freeze — as a replay you can play back, live or after the fact. Built for developers and companies at every level: secure, tidy, fast, and easy to install.
 
 - 🌐 **Web** — one async `<script>` tag.
-- 📱 **Native apps** — Android & Flutter SDKs today; iOS next.
+- 📱 **Native apps** — Android, iOS and Flutter SDKs, plus Electron / Tauri.
 - 🤖 **AI-native** — read and analyse everything over a **REST API** and a public **MCP** server, so your own tools and agents reason about what's happening.
 - 🧾 **Evidence layer** — per-field masking, tamper-evident integrity seals, signed close events, shareable single-session view links, and legal-hold retention.
 - 🆓 **Free to start** — recording keeps running for you; you only pay to view beyond the free allowance.
@@ -44,16 +44,46 @@ HotMaps.identify("user-123", mapOf("role" to "driver"))
 ```
 
 ### Flutter
+`pubspec.yaml` (straight from this repo):
 ```yaml
 dependencies:
-  hotmaps: ^0.1.0
+  hotmaps_flutter:
+    git:
+      url: https://github.com/idanperiyoel/hotmaps-sdk.git
+      path: flutter/hotmaps_flutter
 ```
+`main.dart`:
 ```dart
-await HotMaps.start(siteId: 'YOUR_SITE_ID');
+Future<void> main() async {
+  await HotMaps.start('YOUR_SITE_ID',
+      options: const HotMapsOptions(appName: 'com.example.app'));
+  runApp(const HotMapsRecorder(child: MyApp()));
+}
+// MaterialApp(navigatorObservers: [HotMaps.navigatorObserver], ...)
 ```
 
-### iOS
-Swift SDK is on the way (same backend, same keys). Watch this repo.
+### iOS (iPhone / iPad)
+Xcode → **File → Add Package Dependencies…** → `https://github.com/idanperiyoel/hotmaps-sdk`
+```swift
+import HotMaps
+HotMaps.start(siteId: "YOUR_SITE_ID")
+```
+Details: [ios/README.md](ios/README.md).
+
+### Platforms, plugins and AI agents
+WordPress / WooCommerce, Shopify, Wix, Google Tag Manager, Next.js, MCP and the
+REST API: see [integrations/](integrations/README.md).
+
+### What's in this repo
+| Folder | What |
+|---|---|
+| `android/` | Android SDK (Kotlin) + sample app |
+| `ios/` + `Package.swift` | iOS SDK (Swift) — installable with Swift Package Manager |
+| `flutter/` | Flutter SDK + example app |
+| `integrations/` | step-by-step guides for every platform, MCP and the API |
+
+All client code is MIT-licensed: read it, audit it, adapt it. The HotMaps
+service itself (ingest, storage, dashboard) is hosted and not part of this repo.
 
 ---
 

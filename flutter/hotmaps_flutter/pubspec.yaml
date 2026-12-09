@@ -1,0 +1,23 @@
+name: hotmaps_flutter
+description: "HotMaps recorder for Flutter apps — screens, taps, screen replay + LIVE, errors, rage/dead taps, identity and funnel events, on every Flutter platform."
+version: 0.2.0
+homepage: https://hotmaps.doogree.co.il/sdk
+publish_to: none
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # The only dependency: where to keep the visitor id, session state and the
+  # unsent-data queue on each platform.
+  path_provider: ^2.1.4
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:

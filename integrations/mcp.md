@@ -33,7 +33,7 @@ claude mcp add --transport http hotmaps https://api.hotmaps.doogree.co.il/mcp \
 ### Tools
 
 `my_sites`, `analyze_app`, `app_overview`, `frustration_signals`, `page_health`,
-`conclusions`, `top_pages`, `visitor_journey`, `funnels`, `heatmap`, `ask_why`.
+`conclusions`, `top_pages`, `visitor_journey`, `funnels`, `heatmap`, `ask_why`, `bug_reports`.
 
 Start with `my_sites` to get a `siteId`, then `analyze_app` for a snapshot.
 

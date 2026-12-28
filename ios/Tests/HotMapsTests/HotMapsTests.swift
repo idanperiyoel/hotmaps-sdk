@@ -29,5 +29,26 @@ final class HotMapsTests: XCTestCase {
         XCTAssertEqual((tap[0]["data"] as? [String: Any])?["source"] as? Int, 1) // MouseMove
         XCTAssertEqual((tap[1]["data"] as? [String: Any])?["source"] as? Int, 2) // MouseInteraction
     }
+
+    // AI turns: metadata only, latency from ask, turn numbers, one answer per turn.
+    func testAiTurnsAreMetadataOnly() {
+        var sent: [[String: Any]] = []
+        var now: Int64 = 1000
+        let ai = HotMapsAI(sink: { name, p in XCTAssertEqual(name, "__hm_ai"); sent.append(p) }, clock: { now })
+        let t = ai.ask(conversationId: "c1", length: 42, agent: "bot")
+        now = 1800
+        t.answer(length: 300)
+        t.answer(length: 1) // ignored
+        ai.ask(conversationId: "c1").fail("HTTP 500!")
+        ai.feedback(false, conversationId: "c1")
+        XCTAssertEqual(sent.count, 5)     // ask, answer, ask, answer(fail), feedback
+        XCTAssertEqual(sent[1]["ms"] as? Int64, 800)
+        XCTAssertEqual(sent[1]["len"] as? Int, 300)
+        XCTAssertEqual(sent[2]["n"] as? Int, 2)
+        XCTAssertEqual(sent[3]["e"] as? String, "HTTP_500_")
+        XCTAssertEqual(sent[3]["ok"] as? Bool, false)
+        XCTAssertEqual(sent[4]["r"] as? Int, -1)
+        XCTAssertNil(sent[0]["text"])
+    }
 }
 #endif

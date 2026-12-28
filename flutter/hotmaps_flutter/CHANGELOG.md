@@ -1,3 +1,9 @@
+## 0.3.0
+
+* AI-agent monitoring: `HotMaps.ai.ask()` → `turn.answer()` / `turn.fail()`, plus
+  `retry`, `feedback`, `handoff`. Sends the `__hm_ai` metadata event (length,
+  latency, ok/error code) — never the question or answer text.
+
 ## 0.2.0
 
 * Parity with the Android SDK 1.3: server-driven remote config (`x-hm-cfg`) —

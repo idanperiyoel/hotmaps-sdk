@@ -72,6 +72,18 @@ HotMaps.flush()   // force-send now (e.g. right before a known risky action)
 HotMaps.mask(myCardNumberField)   // painted over in the recording, never leaves the device
 ```
 
+## AI agent / chatbot monitoring (0.2.0)
+
+```swift
+let turn = HotMaps.ai.ask(conversationId: id, length: question.count)
+do { let reply = try await bot(question); turn.answer(length: reply.count) }
+catch { turn.fail("timeout") }                      // short machine code
+HotMaps.ai.feedback(false, conversationId: id)      // 👍 / 👎
+HotMaps.ai.retry(conversationId: id); HotMaps.ai.handoff(conversationId: id)
+```
+
+Metadata only: the SDK sends lengths, latency and an ok/error code, never the question or answer text. HotMaps works out the rest from the recording (asked again, rage-tapped, left, asked for a human) and shows it in the dashboard tab **"הבוט שלי"** and through the MCP tools `agent_health` / `agent_failures`.
+
 ## Building & testing (on a Mac)
 
 ```bash

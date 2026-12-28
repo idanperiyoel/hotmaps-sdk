@@ -42,7 +42,7 @@ public final class HotMaps {
     // MARK: constants
     private let INGEST = "https://ingest.hotmaps.doogree.co.il/e/native"
     private let LIVE = "https://live.hotmaps.doogree.co.il"
-    private let VERSION = "0.1.0"
+    private let VERSION = "0.2.0"
     private let MAX_EVENTS = 500
     private let FLUSH_EVENTS_HINT = 128
     private let MAX_MEDIA_BYTES: Int64 = 3 * 1024 * 1024
@@ -130,6 +130,9 @@ public final class HotMaps {
     public static func clearLocal() { shared.clearLocalImpl() }
     public static func identify(_ uid: String, traits: [String: Any]? = nil) { shared.identifyImpl(uid, traits) }
     public static func track(_ name: String, props: [String: Any]? = nil) { shared.trackImpl(name, props) }
+    /// AI-agent monitoring: `HotMaps.ai.ask(conversationId: id, length: q.count).answer(length: r.count)`.
+    /// Metadata only — the question/answer text is never sent.
+    public static let ai = HotMapsAI(sink: { name, props in HotMaps.track(name, props: props) })
     public static func stage(_ name: String) { shared.trackImpl("__hm_stage", ["stage": name.lowercased()]) }
     public static func networkError(method: String, url: String, status: Int, durationMs: Int64) { shared.networkErrorImpl(method, url, status, durationMs) }
     public static func reportError(_ error: Error) { shared.reportErrorImpl("\(error)") }

@@ -41,6 +41,18 @@ until `HotMaps.setConsent(true)` and shows a "● מוקלט" badge while record
 in `android/app/src/main/AndroidManifest.xml` (Flutter only adds it to debug builds).
 macOS needs the `com.apple.security.network.client` entitlement.
 
+## AI agent / chatbot monitoring (0.3.0)
+
+```dart
+final turn = HotMaps.ai.ask(conversationId: id, length: question.length);
+try { final reply = await bot(question); turn.answer(length: reply.length); }
+catch (_) { turn.fail('timeout'); }                 // short machine code
+HotMaps.ai.feedback(false, conversationId: id);     // 👍 / 👎
+HotMaps.ai.retry(conversationId: id); HotMaps.ai.handoff(conversationId: id);
+```
+
+Metadata only: the SDK sends lengths, latency and an ok/error code, never the question or answer text. HotMaps works out the rest from the recording (asked again, rage-tapped, left, asked for a human) and shows it in the dashboard tab **"הבוט שלי"** and through the MCP tools `agent_health` / `agent_failures`.
+
 ## Cost discipline
 Frames only after Flutter painted something new, ≤1/s (2/s while watched LIVE),
 ~360px wide, identical frames dropped (≈15–25 KB each). In the default "touch"

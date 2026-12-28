@@ -67,6 +67,21 @@ object HotMaps {
         @JvmField var showBadge: Boolean = true
         /** Send up to 40 chars of the tapped view's text/label. Off → never send tap text (PII). */
         @JvmField var captureTapText: Boolean = true
+        /**
+         * Composite dialogs / bottom-sheets / popups (separate windows) into the
+         * replay. Off by default — it forces a software draw while a dialog is up
+         * and relies on reflection; turn on once verified on your screens. Password
+         * fields inside dialogs are still masked.
+         */
+        @JvmField var captureDialogs: Boolean = false
+        /**
+         * Allow screen capture on API < 26 (no PixelCopy → every frame is a
+         * main-thread software draw). Off by default: on old devices we record
+         * events only. Taps/events/identify/errors are always captured regardless.
+         */
+        @JvmField var captureOnLegacy: Boolean = false
+        /** Log upload response codes + lifecycle to Logcat (tag "HotMaps"). Dev only. */
+        @JvmField var debugLog: Boolean = false
     }
 
     private const val TAG = "HotMaps"
@@ -75,7 +90,7 @@ object HotMaps {
     private const val KEY_CONSENT = "consent"
     private const val INGEST = "https://ingest.hotmaps.doogree.co.il/e/native"
     private const val LIVE = "https://live.hotmaps.doogree.co.il"
-    private const val VERSION = "1.3.0"
+    private const val VERSION = "1.5.0"
     private const val MAX_EVENTS = 500                // events buffer (drop oldest)
     private const val FLUSH_EVENTS_HINT = 128
     private const val MAX_MEDIA_BYTES = 3L * 1024 * 1024  // in-memory frames before spilling to disk
@@ -172,10 +187,16 @@ object HotMaps {
                 ?: UUID.randomUUID().toString().also { prefs.edit().putString(KEY_VISITOR, it).apply() }
             consent = prefs.getBoolean(KEY_CONSENT, false)
             spill = Spill(app.filesDir, opts.maxDiskBytes)
-            if (opts.screenCapture) {
+            // Screen capture needs PixelCopy (API 26+) to stay off the main thread.
+            // On older devices every frame is a main-thread software draw, so we
+            // default to events-only there unless the host explicitly opts in.
+            if (opts.screenCapture && (android.os.Build.VERSION.SDK_INT >= 26 || opts.captureOnLegacy)) {
                 capture = ScreenCapture(opts.maxFrameWidthPx, opts.jpegQuality, ::onFrame).also {
                     it.intervalMs = opts.captureIntervalMs
+                    it.captureDialogs = opts.captureDialogs
                 }
+            } else if (opts.screenCapture) {
+                if (opts.debugLog) Log.d(TAG, "screen capture disabled on API ${android.os.Build.VERSION.SDK_INT} (set Options.captureOnLegacy=true to force); events-only")
             }
             resumeOrRotateSession()
             registerLifecycle()
@@ -256,6 +277,9 @@ object HotMaps {
         if (!recording()) return@safe
         val o = ev("ev"); o.put("name", name); props?.let { o.put("props", JSONObject(it)) }; enqueue(o)
     }
+
+    /** AI-agent monitoring: `HotMaps.ai.ask(conversationId, q.length).answer(reply.length)`. Metadata only. */
+    @JvmField val ai: HotMapsAi = HotMapsAi
 
     /** Set the lifecycle stage: one of visitor|interested|cart|checkout|purchase|returning. */
     @JvmStatic
@@ -713,8 +737,14 @@ object HotMaps {
         val code = conn.responseCode
         if (isIngest) safe { applyCfg(conn.getHeaderField("x-hm-cfg")) }
         conn.disconnect()
-        code in 200..299 || code == 413 || code == 400     // 4xx = the server will never take it; don't retry forever
-    } catch (_: Throwable) { false }
+        // 4xx that the server will never accept (400/413) is "done, don't retry" —
+        // but surface it in debug so an integrator isn't blind to a rejected batch.
+        if (opts.debugLog) Log.d(TAG, "POST ${url.substringAfterLast('/')} -> $code (${raw.size}B)")
+        code in 200..299 || code == 413 || code == 400
+    } catch (e: Throwable) {
+        if (opts.debugLog) Log.d(TAG, "POST failed: ${e.javaClass.simpleName}")
+        false
+    }
 
     private fun gzip(raw: ByteArray): ByteArray {
         val bos = ByteArrayOutputStream(raw.size / 2 + 32)

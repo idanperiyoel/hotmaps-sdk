@@ -1,6 +1,6 @@
 Pod::Spec.new do |s|
   s.name             = 'HotMaps'
-  s.version          = '0.1.0'
+  s.version          = '0.2.0'
   s.summary          = 'HotMaps iOS SDK — session replay, heatmaps and frustration/fault analytics for native apps.'
   s.description      = <<-DESC
     Records screens, taps, the screen itself (replay + LIVE), crashes, rage/dead

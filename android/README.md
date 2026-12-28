@@ -48,6 +48,18 @@ HotMaps.sessionId()                       // attach to your own bug reports
 HotMaps.start(this, "site_…", HotMaps.Options().apply { mode = HotMaps.Mode.PRODUCTION })
 ```
 
+## AI agent / chatbot monitoring (1.5.0)
+
+```kotlin
+val turn = HotMaps.ai.ask(conversationId, question.length)
+try { val reply = bot(question); turn.answer(reply.length) }
+catch (e: Exception) { turn.fail("timeout") }      // short machine code
+HotMaps.ai.feedback(up = false, conversationId)     // 👍 / 👎
+HotMaps.ai.retry(conversationId); HotMaps.ai.handoff(conversationId)
+```
+
+Metadata only: the SDK sends lengths, latency and an ok/error code, never the question or answer text. HotMaps works out the rest from the recording (asked again, rage-tapped, left, asked for a human) and shows it in the dashboard tab **"הבוט שלי"** and through the MCP tools `agent_health` / `agent_failures`.
+
 ## Invisible to the app and the user's connection
 - No dependencies (only `org.json` + `HttpURLConnection` from the platform).
 - Frames only when the app actually redrew; ≤1/s (2/s while someone watches

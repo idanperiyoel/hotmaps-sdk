@@ -1,6 +1,6 @@
 ---
 name: hotmaps-debug
-description: Debug from what real users actually hit — after a deploy or when something "works on my machine", read HotMaps faults, frustration signals (rage/dead clicks), JS/network errors, crashes and freezes over MCP, open the exact replay, find the cause in the code and fix it. Use when the user asks "what broke after the deploy", "why do users drop at checkout", "check production", "look at real sessions", or mentions HotMaps findings.
+description: Debug from what real users actually hit — after a deploy or when something "works on my machine", read HotMaps faults, frustration signals (rage/dead clicks), JS/network errors, crashes and freezes over MCP, open the exact replay, find the cause in the code and fix it. Use when the user asks "what broke after the deploy", "why do users drop at checkout", "check production", "look at real sessions", "did my chatbot / AI agent fail users", or mentions HotMaps findings.
 ---
 
 # Debug from real user recordings (HotMaps MCP)
@@ -22,6 +22,18 @@ This plugin ships the HotMaps MCP server (`hotmaps`). It needs
    route / failing URL, explain the root cause, propose and make the fix.
 7. Give the user the replay link for proof:
    `https://hotmaps.doogree.co.il/sites/<siteId>/sessions/<sessionId>`.
+
+## The app's own chatbot / AI agent
+
+If the project has a chatbot or AI agent (and reports turns with `hotmaps.ai.*`):
+`agent_health { siteId, days: 7 }` → OK rate, latency, and what users did after
+each answer (asked again, rage-clicked, left, asked for a human, 👎), each fault
+with a fix hint; `agent_failures { siteId, flag }` → the individual turns with
+replay links. If `tracking` is false, offer to wrap the bot call:
+`const t = window.hotmaps?.ai?.ask({ conversationId, length: q.length })` then
+`t?.answer({ length: reply.length })` / `t?.fail("<short code>")` — metadata only,
+never pass the question or answer text. `ai_agent_visitors` shows AI agents that
+browsed the site and whether they reached checkout.
 
 ## After a deploy
 

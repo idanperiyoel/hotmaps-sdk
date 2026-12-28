@@ -1,12 +1,12 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-09-29/server.schema.json",
   "name": "io.github.idanperiyoel/hotmaps",
-  "description": "Session replay, heatmaps and fault analytics: let agents read real-user bugs, crashes and replays.",
+  "description": "Session replay, heatmaps, faults + AI-agent monitoring: agents read real-user bugs and bot failures.",
   "repository": {
     "url": "https://github.com/idanperiyoel/hotmaps-sdk",
     "source": "github"
   },
-  "version": "0.3.0",
+  "version": "0.4.0",
   "remotes": [
     {
       "type": "streamable-http",

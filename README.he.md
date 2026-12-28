@@ -40,6 +40,18 @@ npx github:idanperiyoel/hotmaps-sdk status
 - **Claude Code:** `claude plugin marketplace add idanperiyoel/hotmaps-sdk` ואז "חבר HotMaps לפרויקט"
 - **MCP / Cursor:** [integrations/mcp.md](integrations/mcp.md) · **API:** [integrations/api.md](integrations/api.md)
 
+## הבוט שלך — האם הוא באמת עוזר?
+
+עוטפים את הקריאה לצ'אט / סוכן ה-AI בשתי שורות, ו-HotMaps מראה מה המשתמש עשה **אחרי** כל תשובה: שאל שוב, לחץ בזעם, עזב, ביקש נציג, 👎 — עם הקלטה לכל מקרה.
+
+```js
+const turn = window.hotmaps?.ai?.ask({ conversationId, length: question.length });
+try { const reply = await askMyBot(question); turn?.answer({ length: reply.length }); }
+catch (e) { turn?.fail("timeout"); }
+```
+
+**רק נתונים טכניים** (אורך, זמן תגובה, הצלחה/שגיאה) — השאלה והתשובה עצמן לא נשלחות לעולם. באפליקציות: `HotMaps.ai.ask(…)`. סוכן קוד שואל דרך MCP: `agent_health`, `agent_failures`. סוכני AI שגולשים באתר (כמו ChatGPT agent) מסומנים ומוצגים: `ai_agent_visitors`.
+
 ## פרטיות
 
 סיסמאות ותשלומים לא נקלטים לעולם, אפשר להסתיר כל שדה, מצב הסכמה לאפליקציות, והשהיה מרחוק בלחיצה. כל הקוד של ה-SDK פתוח כאן — רואים בדיוק מה נאסף.

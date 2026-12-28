@@ -150,7 +150,7 @@ Auth:      Authorization: Bearer hm_live_…   (a READ key covers everything but
 Discovery: GET https://api.hotmaps.doogree.co.il/.well-known/mcp
 ```
 
-Tools: `my_sites`, `analyze_app` (start here), `app_overview`, `frustration_signals`, `page_health`, `conclusions`, `top_pages`, `visitor_journey`, `funnels`, `heatmap`, `ask_why`.
+Tools: `my_sites`, `analyze_app` (start here), `app_overview`, `frustration_signals`, `page_health`, `conclusions`, `top_pages`, `visitor_journey`, `funnels`, `heatmap`, `bug_reports`, `agent_health`, `agent_failures`, `ai_agent_visitors`, `ask_why`.
 
 A local **stdio** server is also published (`npx @hotmaps/mcp`) for editors/CLIs that prefer stdio — set `HOTMAPS_API_KEY`.
 
@@ -164,6 +164,37 @@ curl -s https://api.hotmaps.doogree.co.il/mcp \
 
 ### WebMCP (experimental)
 For AI agents running **inside the browser**, HotMaps can register its tools with the page's model-context bridge (`navigator.modelContext`) so an in-page agent can call `analyze_app`, `frustration_signals`, etc. against the signed-in owner's data. Experimental and feature-detected — see `webmcp` in this repo.
+
+---
+
+## AI agent / chatbot monitoring
+
+Know whether your chatbot or AI agent actually helps users. Wrap the call in two
+lines; HotMaps works out from the recording what the user did **after** each
+answer — asked again, rage-clicked, left, asked for a human, 👎 — and links every
+case to its replay.
+
+```js
+const turn = window.hotmaps?.ai?.ask({ conversationId, length: question.length });
+try { const reply = await askMyBot(question); turn?.answer({ length: reply.length }); }
+catch (e) { turn?.fail("timeout"); }
+window.hotmaps?.ai?.feedback("down", { conversationId });   // optional: retry(), handoff()
+```
+
+**Metadata only** — lengths, latency and an ok/error code. The question and the
+answer text are never sent (the SDK drops any other key). Nothing is sent before
+the visitor's consent. Native: `HotMaps.ai.ask(…)` on Android 1.5.0, iOS 0.2.0,
+Flutter 0.3.0.
+
+Read it in the dashboard tab **"הבוט שלי"**, over REST (`GET /sites/:id/ai`,
+`/ai/failures`), or ask from your coding agent: *"did my agent fail users
+today?"* → MCP `agent_health` / `agent_failures`. A spike alert (email + signed
+`ai.spike` webhook) fires when failures jump vs the previous week.
+
+**AI agents as visitors:** visits by AI agents (ChatGPT agent via Web Bot Auth,
+`ChatGPT-User`, `Perplexity-User`, `Claude-User`, automated browsers) are
+labelled — never dropped — so you can see whether they got to checkout:
+`GET /sites/:id/ai-agents`, MCP `ai_agent_visitors`.
 
 ---
 

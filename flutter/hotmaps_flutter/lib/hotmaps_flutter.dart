@@ -29,6 +29,9 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
+
+import 'src/ai.dart';
+export 'src/ai.dart' show HotMapsAi, HotMapsAiTurn;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
@@ -82,6 +85,10 @@ class HotMaps {
 
   /// A good event: track('purchase', {'value': 99.9}).
   static void track(String name, [Map<String, Object?>? props]) => _r.guard(() => _r.track(name, props));
+
+  /// AI-agent monitoring: `HotMaps.ai.ask(conversationId: id, length: q.length).answer(length: r.length)`.
+  /// Metadata only — the question/answer text is never sent.
+  static final HotMapsAi ai = HotMapsAi(track);
 
   /// visitor|interested|cart|checkout|purchase|returning
   static void stage(String name) => track('__hm_stage', {'stage': name.toLowerCase()});

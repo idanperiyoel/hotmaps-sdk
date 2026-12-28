@@ -2,7 +2,8 @@ name: hotmaps_flutter
 description: "HotMaps recorder for Flutter apps — screens, taps, screen replay + LIVE, errors, rage/dead taps, identity and funnel events, on every Flutter platform."
 version: 0.2.0
 homepage: https://hotmaps.doogree.co.il/sdk
-publish_to: none
+repository: https://github.com/idanperiyoel/hotmaps-sdk/tree/main/flutter/hotmaps_flutter
+issue_tracker: https://github.com/idanperiyoel/hotmaps-sdk/issues
 
 environment:
   sdk: ">=3.4.0 <4.0.0"

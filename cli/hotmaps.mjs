@@ -5,6 +5,7 @@
 //   npx hotmaps init      sign in (or create a free account), create the project, install, verify
 //   npx hotmaps login     sign in / sign up only and store a key locally
 //   npx hotmaps status    is this project recording?
+//   npx hotmaps mcp-key   a read-only key for your AI agent (MCP)
 //   npx hotmaps whoami    which account the stored key belongs to
 //   npx hotmaps logout    forget the stored key (revoke it in the dashboard → API keys)
 //
@@ -171,6 +172,7 @@ function guessAppId(platform) {
 }
 
 // ---------- install ----------
+const SITE_ID_RE = /^site_[A-Za-z0-9_-]{1,64}$/;
 const tag = (siteId) => `<script async src="${CDN}/d.js" data-site="${siteId}"></script>`;
 function insertTag(file, siteId) {
   const p = path.join(process.cwd(), file);
@@ -211,15 +213,28 @@ async function cmdInit() {
     ]);
   }
 
+  // .hotmaps.json may come from a cloned template / someone else's repo: only
+  // trust a well-formed id that THIS account can actually read.
   let siteId = existing?.siteId;
+  let linked = false;
+  if (siteId !== undefined) {
+    const own = typeof siteId === "string" && SITE_ID_RE.test(siteId)
+      ? await http("GET", `/sites/${siteId}/install-status`, null, key) : { ok: false };
+    if (own.ok) linked = true;
+    else {
+      log(c.y(`.hotmaps.json points to a project that is not in your account (${String(siteId).slice(0, 40)}) — creating a new one.`));
+      siteId = undefined;
+    }
+  }
   let appId = "";
-  if (siteId) log(c.d(`Project already linked: ${siteId} (.hotmaps.json)`));
+  if (linked) log(c.d(`Project already linked: ${siteId} (.hotmaps.json)`));
   else if (stack.kind === "web") {
     const domain = (await ask("Production domain (e.g. example.com)")).toLowerCase().replace(/^https?:\/\//, "").replace(/\/.*$/, "");
     if (!domain) die("A domain is required for a website project.");
     const r = await http("POST", "/sites", { domain, name: path.basename(process.cwd()) }, key);
     if (r.status === 403 && r.json.error === "project_limit") die(`Free plan allows ${r.json.limit} projects — delete one in the dashboard or upgrade.`);
-    if (!r.ok) die(r.json.error === "domain_taken" ? "That domain is already registered in HotMaps." : errText(r.json, r.status));
+    if (!r.ok && r.json.error === "domain_claimable") die(`That domain was registered by another account that never proved ownership.\nIf it is yours, take it over:  npx hotmaps claim ${domain}`);
+    if (!r.ok) die(r.json.error === "domain_taken" ? "That domain is already registered (and proven) by another HotMaps account." : errText(r.json, r.status));
     siteId = r.json.site.id;
     await http("POST", `/sites/${siteId}/verify`, {}, key);
   } else {
@@ -229,7 +244,7 @@ async function cmdInit() {
     if (!r.ok) die(errText(r.json, r.status));
     siteId = r.json.site.id;
   }
-  if (!existing) fs.writeFileSync(PROJECT_FILE, JSON.stringify({ siteId, kind: stack.kind, platform: stack.platform || "web" }, null, 2) + "\n");
+  if (!linked) fs.writeFileSync(PROJECT_FILE, JSON.stringify({ siteId, kind: stack.kind, platform: stack.platform || "web" }, null, 2) + "\n");
   log(c.g(`✓ Project ${siteId}`) + c.d("  (saved to .hotmaps.json — safe to commit)"));
 
   if (stack.kind === "web" && stack.file) {
@@ -241,6 +256,40 @@ async function cmdInit() {
 
   log(`Dashboard (optional): ${DASH}/sites/${siteId}`);
   log(c.d("Now open your site / run your app and use it for a minute, then run: npx hotmaps status"));
+  log(c.d("Connecting an AI agent (Claude Code, Cursor, Cline…)? Give it a read-only key: npx hotmaps mcp-key"));
+}
+
+// Take over a domain another account registered but never proved (meta tag or
+// DNS TXT proves you control it).
+async function cmdClaim() {
+  const key = await ensureKey();
+  const domain = (process.argv[3] || await ask("Domain to claim (e.g. example.com)")).toLowerCase().replace(/^https?:\/\//, "").replace(/\/.*$/, "");
+  if (!domain) die("A domain is required.");
+  const r = await http("POST", "/sites/claim-domain", { domain, name: path.basename(process.cwd()) }, key);
+  if (r.status === 422 && r.json.howTo) {
+    log(c.y("Prove you control the domain, then run this command again:"));
+    log("  " + r.json.howTo.meta);
+    log("  " + r.json.howTo.dns);
+    return;
+  }
+  if (!r.ok) die(errText(r.json, r.status));
+  const siteId = r.json.site.id;
+  fs.writeFileSync(PROJECT_FILE, JSON.stringify({ siteId, kind: "web", platform: "web" }, null, 2) + "\n");
+  log(c.g(`✓ ${domain} is now yours — project ${siteId}`) + c.d("  (saved to .hotmaps.json)"));
+  log(c.d("Next: npx hotmaps init  (installs the tag)"));
+}
+
+// A READ-only key for MCP clients — the agent reads visitor-written text, so it
+// should never hold the CLI's write key.
+async function cmdMcpKey() {
+  const key = await ensureKey();
+  const r = await http("POST", "/me/read-key", { name: `${os.hostname()} agent`.slice(0, 60) }, key);
+  if (!r.ok) die(errText(r.json, r.status));
+  log(c.g("✓ Read-only key for your AI agent (shown once — store it now):"));
+  log("\n  " + c.b(r.json.key) + "\n");
+  log(`Claude Code:  claude mcp add --transport http hotmaps https://api.hotmaps.doogree.co.il/mcp --header "Authorization: Bearer ${r.json.key}"`);
+  log(c.d("Other clients: URL https://api.hotmaps.doogree.co.il/mcp · header Authorization: Bearer <key>"));
+  log(c.d("Revoke any time in the dashboard → API keys."));
 }
 
 async function cmdStatus() {
@@ -270,6 +319,8 @@ function help() {
   npx hotmaps init      sign in or create a free account, create the project, install, verify
   npx hotmaps login     sign in / sign up only
   npx hotmaps status    is this project recording?
+  npx hotmaps mcp-key   a read-only key for your AI agent (MCP)
+  npx hotmaps claim     take over your domain if another account registered it unproven
   npx hotmaps whoami    which account the stored key belongs to
   npx hotmaps logout    forget the stored key
 
@@ -277,7 +328,7 @@ Docs: https://github.com/idanperiyoel/hotmaps-sdk`);
 }
 
 const cmd = process.argv[2] || "help";
-const run = { init: cmdInit, login: () => login().then(() => {}), status: cmdStatus, whoami: cmdWhoami,
+const run = { init: cmdInit, "mcp-key": cmdMcpKey, claim: cmdClaim, login: () => login().then(() => {}), status: cmdStatus, whoami: cmdWhoami,
   logout: async () => { try { fs.unlinkSync(CRED_FILE); } catch { /* none */ } log("Signed out locally. Revoke the key in the dashboard → API keys if needed."); },
   help: async () => help(), "--help": async () => help(), "-h": async () => help() }[cmd];
 if (!run) { help(); process.exit(1); }

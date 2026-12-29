@@ -1,0 +1,295 @@
+{
+  "author": "idanperiyoel",
+  "authorUrl": "https://github.com/idanperiyoel",
+  "cloudEndpoint": "https://api.hotmaps.doogree.co.il/mcp",
+  "description": "Session replay, heatmaps and fault analytics for web and mobile apps, readable by your AI agent. Ask why users get stuck: rage/dead clicks, JS and network errors, funnels, journeys, AI-agent health. Hebrew-first, privacy-masked. Free API key: hotmaps.doogree.co.il",
+  "homepage": "https://hotmaps.doogree.co.il/sdk",
+  "identifier": "idanperiyoel-hotmaps-sdk",
+  "name": "HotMaps",
+  "prompts": [],
+  "resources": [],
+  "tags": [
+    "session-replay",
+    "heatmaps",
+    "analytics",
+    "observability",
+    "ux",
+    "qa",
+    "debugging",
+    "ai-agents",
+    "mcp"
+  ],
+  "tools": [
+    {
+      "name": "my_sites",
+      "description": "List the sites/apps this api key can read (id, domain, name, verified, kind). Discover siteIds here first.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "analyze_app",
+      "description": "START HERE. One compact snapshot of an app/site: traffic, top frustration signals (rage/dead/error/network), the WHY-engine's standing conclusions, and busiest pages. Give siteId (from my_sites) or domain. Works for native apps too.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "siteId": {
+            "type": "string"
+          },
+          "domain": {
+            "type": "string"
+          },
+          "days": {
+            "type": "number",
+            "description": "1-90, default 30"
+          }
+        }
+      }
+    },
+    {
+      "name": "app_overview",
+      "description": "Traffic for a site: visitors/sessions/volume over a window. Optional from/to (epoch ms) and bucket (15m|hour|day). Default last 24h.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "siteId": {
+            "type": "string"
+          },
+          "from": {
+            "type": "number"
+          },
+          "to": {
+            "type": "number"
+          },
+          "bucket": {
+            "type": "string",
+            "enum": [
+              "15m",
+              "hour",
+              "day"
+            ]
+          }
+        },
+        "required": [
+          "siteId"
+        ]
+      }
+    },
+    {
+      "name": "frustration_signals",
+      "description": "Clustered frustration/fault signals (rage taps, dead taps, JS/native errors, network errors) with session counts, page, and a sample session to drill into. The 'what's broken' view. Optional days (1-90, default 30).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "siteId": {
+            "type": "string"
+          },
+          "days": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "siteId"
+        ]
+      }
+    },
+    {
+      "name": "page_health",
+      "description": "Per-page/screen health: volume, frustration and error rates. Find the worst screens.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "siteId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "siteId"
+        ]
+      }
+    },
+    {
+      "name": "conclusions",
+      "description": "The WHY-engine's standing conclusions for the site (already-derived insights). Read these before asking a new question.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "siteId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "siteId"
+        ]
+      }
+    },
+    {
+      "name": "top_pages",
+      "description": "Most-visited pages/screens for the site, with volumes.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "siteId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "siteId"
+        ]
+      }
+    },
+    {
+      "name": "visitor_journey",
+      "description": "The full timeline for one visitor/user (pages, events, faults, deep-links to replay). Use a visitorId from frustration_signals.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "siteId": {
+            "type": "string"
+          },
+          "visitorId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "siteId",
+          "visitorId"
+        ]
+      }
+    },
+    {
+      "name": "funnels",
+      "description": "Conversion funnels defined for the site and their drop-off. See where users abandon.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "siteId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "siteId"
+        ]
+      }
+    },
+    {
+      "name": "heatmap",
+      "description": "Click/scroll heatmap data for one page (by pageHash, which top_pages/page_health return).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "siteId": {
+            "type": "string"
+          },
+          "pageHash": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "siteId",
+          "pageHash"
+        ]
+      }
+    },
+    {
+      "name": "bug_reports",
+      "description": "Bug reports users filed for the site (message, page, reporter, severity, status) — each linked to the exact recording (replayUrl) and the identified customer. Filter by status: open | in_progress | done | wontfix.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "siteId": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "siteId"
+        ]
+      }
+    },
+    {
+      "name": "agent_health",
+      "description": "Did my AI agent/chatbot fail users? Health of the site's bot (reported via hotmaps.ai.*): answers, OK rate, latency p50/p95, and what users did AFTER each answer — asked again, rage-clicked, left, asked for a human, thumbs-down — ranked faults with Hebrew fix + replay link. Metadata only, no conversation text. Optional days (1-90, default 7).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "siteId": {
+            "type": "string"
+          },
+          "days": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "siteId"
+        ]
+      }
+    },
+    {
+      "name": "agent_failures",
+      "description": "The individual bot turns that went wrong, newest first, each with its flags, error code, latency and a replayUrl to watch what the user did. Optional flag filter: failed|no_answer|empty|slow|retry|frustration|abandon|thumbs_down|handoff.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "siteId": {
+            "type": "string"
+          },
+          "days": {
+            "type": "number"
+          },
+          "flag": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "siteId"
+        ]
+      }
+    },
+    {
+      "name": "ai_agent_visitors",
+      "description": "AI agents that VISITED the site (ChatGPT agent, Perplexity, Claude…, detected by Web Bot Auth signature / AI user-agents / webdriver): visits, how far they got (cart/checkout/purchase), plus humans referred by AI assistants. Optional days (1-90, default 30).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "siteId": {
+            "type": "string"
+          },
+          "days": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "siteId"
+        ]
+      }
+    },
+    {
+      "name": "ask_why",
+      "description": "Ask the WHY-engine a natural-language question about the site's behaviour (e.g. 'why do users abandon checkout?'). Opens a question; read the answer later via conclusions. Needs a WRITE key.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "siteId": {
+            "type": "string"
+          },
+          "question": {
+            "type": "string",
+            "description": "5-500 chars"
+          }
+        },
+        "required": [
+          "siteId",
+          "question"
+        ]
+      }
+    }
+  ],
+  "version": "0.4.0"
+}

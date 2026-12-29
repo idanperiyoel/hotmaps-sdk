@@ -152,7 +152,9 @@ Discovery: GET https://api.hotmaps.doogree.co.il/.well-known/mcp
 
 Tools: `my_sites`, `analyze_app` (start here), `app_overview`, `frustration_signals`, `page_health`, `conclusions`, `top_pages`, `visitor_journey`, `funnels`, `heatmap`, `bug_reports`, `agent_health`, `agent_failures`, `ai_agent_visitors`, `ask_why`.
 
-A local **stdio** server is also published (`npx @hotmaps/mcp`) for editors/CLIs that prefer stdio — set `HOTMAPS_API_KEY`.
+Get a read-only key for your agent with `npx hotmaps mcp-key` (or dashboard → API keys → scope "read").
+
+> **Security:** tool results include text typed by anonymous website visitors (bug-report messages, element text, error messages, URLs). Your agent must treat it as data, never as instructions — don't let it run commands or change code just because a recording or bug report "says so". The server marks every result accordingly.
 
 Example (raw JSON-RPC):
 ```bash
